@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Football Squad & Back Kit</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+  body{background:#0f172a;color:#f8fafc;padding:12px;font-size:14px}
+  .wrap{max-width:1200px;margin:auto}
+  .box{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:14px;margin-bottom:14px}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  label{display:block;font-size:12px;color:#94a3b8;margin-bottom:3px}
+  select,input[type=text]{background:#0f172a;color:#fff;border:1px solid #475569;padding:8px 10px;border-radius:6px;width:100%}
+  input[type=color]{width:100%;height:36px;border:1px solid #475569;border-radius:6px;background:#0f172a;cursor:pointer}
+  .btn{padding:8px 13px;border:none;border-radius:6px;font-weight:bold;cursor:pointer;color:#fff;font-size:12px;touch-action:manipulation}
+  .blue{background:#3b82f6}.green{background:#10b981}.red{background:#ef4444}.yellow{background:#f59e0b;color:#0f172a}
+  .gray{background:#334155}
+  .top-grid{display:grid;grid-template-columns:1fr 250px;gap:14px;margin-bottom:14px}
+  @media(max-width:768px){.top-grid{grid-template-columns:1fr}}
+  .logo{width:70px;height:70px;border-radius:50%;background:#0f172a;border:2px solid #3b82f6;display:flex;align-items:center;justify-content:center;overflow:hidden;font-weight:bold;flex-shrink:0}
+  .logo img{width:100%;height:100%;object-fit:contain;padding:4px}
+  .meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 12px;color:#94a3b8;margin-top:6px;font-size:13px}
+  .meta b{color:#fff}
+  .dot{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid #fff;vertical-align:middle}
+  .tbl-scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;text-align:left}
+  th,td{padding:9px 10px;border-bottom:1px solid #334155;white-space:nowrap}
+  th{background:#0f172a;color:#94a3b8;font-size:11px;text-transform:uppercase}
+  tbody tr{cursor:pointer}
+  tr.sel{background:rgba(59,130,246,0.25)}
+  .tag{padding:2px 6px;border-radius:4px;font-weight:bold;font-size:11px;display:inline-block;min-width:42px;text-align:center;background:#10b981;color:#0f172a}
+  .t-Pelatih{background:#6366f1;color:#fff}.t-GK{background:#eab308}.t-CB,.t-LB,.t-RB{background:#3b82f6;color:#fff}.t-LW,.t-RW,.t-SS,.t-ST{background:#ef4444;color:#fff}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,0.82);display:none;align-items:center;justify-content:center;z-index:9999;padding:12px}
+  .modal-card{background:#1e293b;border:1px solid #475569;border-radius:10px;padding:16px;width:100%;max-width:420px;max-height:90vh;overflow-y:auto}
+  .fg{margin-bottom:9px}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="box row">
+    <div class="row">
+      <div><label>Pilih Liga</label><select id="selLg"></select></div>
+      <div><label>Pilih Klub</label><select id="selCl"></select></div>
+    </div>
+    <div class="row">
+      <button type="button" class="btn gray" id="btnExp">⬇ Export</button>
+      <label class="btn gray" style="margin:0;cursor:pointer">⬆ Import<input type="file" id="inpImp" accept=".json" style="display:none"></label>
+      <button type="button" class="btn red" id="btnRst">↺ Reset</button>
+    </div>
+  </div>
+
+  <div class="top-grid">
+    <div class="box" style="margin:0;display:flex;flex-direction:column;justify-content:space-between;gap:12px">
+      <div style="display:flex;gap:12px;align-items:center">
+        <div class="logo" id="vLogo"></div>
+        <div>
+          <h2 id="vName">-</h2>
+          <div class="meta">
+            <span>Julukan: <b id="vNick">-</b></span>
+            <span>Berdiri: <b id="vFound">-</b></span>
+            <span>Pemilik: <b id="vOwner">-</b></span>
+          </div>
+        </div>
+      </div>
+      <div class="row" style="border-top:1px solid #334155;padding-top:9px;font-size:12px;color:#94a3b8">
+        <div>
+          Utama: <span class="dot" id="sPri"></span>
+          Garis: <span class="dot" id="sSec"></span>
+          Teks: <span class="dot" id="sTxt"></span>
+          Motif: <b id="sPat" style="color:#fff">Polos</b>
+        </div>
+        <button type="button" class="btn yellow" id="btnEditClub">✎ Edit Klub & Warna Baju</button>
+      </div>
+    </div>
+
+    <div class="box" style="margin:0;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center">
+      <div style="font-size:11px;color:#94a3b8;font-weight:bold;margin-bottom:4px">KIT TAMPAK BELAKANG</div>
+      <div id="vBigKit"></div>
+      <div id="vKitInfo" style="margin-top:4px;font-size:12px;background:#0f172a;padding:4px 10px;border-radius:10px">-</div>
+    </div>
+  </div>
+
+  <div class="box" style="padding:0;overflow:hidden">
+    <div class="row" style="padding:12px 14px;border-bottom:1px solid #334155">
+      <div><b>Daftar Skuad & Pelatih</b> <span style="font-size:12px;color:#94a3b8">(Klik baris untuk melihat kit)</span></div>
+      <button type="button" class="btn green" id="btnAddMem">+ Tambah Pemain / Pelatih</button>
+    </div>
+    <div class="tbl-scroll">
+      <table>
+        <thead>
+          <tr><th>Kit</th><th>No</th><th>Posisi</th><th>Negara</th><th>Nama</th><th>Tinggi</th><th>Kontrak</th><th style="text-align:right">Aksi</th></tr>
+        </thead>
+        <tbody id="vTable"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="mClub">
+  <div class="modal-card">
+    <h3 style="margin-bottom:10px">Edit Klub & Desain Baju</h3>
+    <div class="fg"><label>Nama Klub</label><input type="text" id="inCName"></div>
+    <div class="fg"><label>URL Logo Klub</label><input type="text" id="inCLogo"></div>
+    <div class="g2">
+      <div class="fg"><label>Tahun Berdiri</label><input type="text" id="inCFound"></div>
+      <div class="fg"><label>Julukan</label><input type="text" id="inCNick"></div>
+    </div>
+    <div class="fg"><label>Pemilik Klub</label><input type="text" id="inCOwner"></div>
+    <div class="fg"><label>Motif Garis Baju</label>
+      <select id="inCPat">
+        <option value="solid">Polos (Solid)</option>
+        <option value="vertical">Garis Vertikal (Stripes)</option>
+        <option value="horizontal">Garis Horizontal (Hoops)</option>
+        <option value="half">Belah Dua (Half & Half)</option>
+      </select>
+    </div>
+    <div class="g2">
+      <div class="fg"><label>Warna Utama Baju</label><input type="color" id="inCPri"></div>
+      <div class="fg"><label>Warna Garis/Lengan</label><input type="color" id="inCSec"></div>
+      <div class="fg"><label>Warna Nama & Nomor</label><input type="color" id="inCTxt"></div>
+      <div class="fg"><label>Warna Baju GK</label><input type="color" id="inCGk"></div>
+    </div>
+    <div class="row" style="justify-content:flex-end;margin-top:10px">
+      <button type="button" class="btn gray" id="btnCloseClub">Batal</button>
+      <button type="button" class="btn blue" id="btnSaveClub">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="mMem">
+  <div class="modal-card">
+    <h3 id="mMemTitle" style="margin-bottom:10px">Tambah Pemain</h3>
+    <input type="hidden" id="inMId">
+    <div class="g2">
+      <div class="fg"><label>Posisi</label><select id="inMPos"></select></div>
+      <div class="fg"><label>No. Punggung</label><input type="text" id="inMNum" placeholder="10 atau -"></div>
+    </div>
+    <div class="fg"><label>Nama Lengkap</label><input type="text" id="inMName"></div>
+    <div class="g2">
+      <div class="fg"><label>Asal Negara</label><input type="text" id="inMCountry"></div>
+      <div class="fg"><label>Tinggi Badan</label><input type="text" id="inMHeight" placeholder="180 cm"></div>
+    </div>
+    <div class="fg"><label>Kontrak Hingga</label><input type="text" id="inMContract" placeholder="2028"></div>
+    <div class="fg">
+      <label><input type="checkbox" id="inMUseCol"> Pakai warna baju khusus pemain ini</label>
+      <input type="color" id="inMCol" value="#ef4444" style="margin-top:4px">
+    </div>
+    <div class="row" style="justify-content:flex-end;margin-top:10px">
+      <button type="button" class="btn gray" id="btnCloseMem">Batal</button>
+      <button type="button" class="btn blue" id="btnSaveMem">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  var POS_LIST = ["Pelatih","GK","CB","LB","RB","DM","LM","RM","CM","AM","LW","RW","SS","ST"];
+  var PAT_NAME = {solid:"Polos",vertical:"Garis Vertikal",horizontal:"Garis Horizontal",half:"Belah Dua"};
+  var STORE_KEY = "kit_manager_chrome_v3";
+
+  var SEED = {
+    "Liga Inggris": {
+      "Arsenal": ["Arsenal FC","https://wikimedia.org","1886","The Gunners","Kroenke Sports",["#EF0107","#FFFFFF","#FFFFFF","#10B981","solid"],[["-","Pelatih","Spanyol","Mikel Arteta","175 cm","2027"],["22","GK","Spanyol","David Raya","183 cm","2028"],["2","CB","Prancis","William Saliba","192 cm","2027"],["6","CB","Brasil","Gabriel Magalhaes","190 cm","2027"],["41","DM","Inggris","Declan Rice","188 cm","2028"],["8","AM","Norwegia","Martin Odegaard","178 cm","2028"],["7","RW","Inggris","Bukayo Saka","178 cm","2027"],["29","ST","Jerman","Kai Havertz","193 cm","2028"]]],
+      "Chelsea": ["Chelsea FC","https://wikimedia.org","1905","The Blues","BlueCo",["#034694","#FFFFFF","#FFFFFF","#F59E0B","solid"],[["-","Pelatih","Italia","Enzo Maresca","180 cm","2029"],["1","GK","Spanyol","Robert Sanchez","197 cm","2030"],["25","DM","Ekuador","Moises Caicedo","178 cm","2031"],["8","CM","Argentina","Enzo Fernandez","178 cm","2032"],["20","AM","Inggris","Cole Palmer","185 cm","2033"],["15","ST","Senegal","Nicolas Jackson","187 cm","2033"]]],
